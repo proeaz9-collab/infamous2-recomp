@@ -3,6 +3,10 @@
 
 #include "rsx_metal_backend.h"
 
+// There is no guest address space in the standalone renderer check.
+u8* vm_base = NULL;
+u32 ppu_vm_size = 0;
+
 @interface IF2MetalView : UIView
 @end
 

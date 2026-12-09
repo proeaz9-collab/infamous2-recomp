@@ -17,8 +17,9 @@ set(SDL_STATIC ON CACHE BOOL "")
 set(SDL_TEST OFF CACHE BOOL "")
 set(SDL_TESTS OFF CACHE BOOL "")
 FetchContent_Declare(SDL2
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG 5d249570393f7a37e037abf22cd6012a4cc56a71)
+    URL https://codeload.github.com/libsdl-org/SDL/tar.gz/5d249570393f7a37e037abf22cd6012a4cc56a71
+    URL_HASH SHA256=10f1194f8d2e4a73ca1c7c553b3189d0b68ab9ef3544e8d2a268e4429456b373
+    TIMEOUT 60)
 FetchContent_MakeAvailable(SDL2)
 
 set(PS3RECOMP_BUILD_TESTS OFF CACHE BOOL "")

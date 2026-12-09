@@ -28,13 +28,14 @@ jobs:
           for patch in "$PWD"/patches/ps3recomp/*.patch; do
             git -C "$sdk" apply --ignore-whitespace --whitespace=nowarn "$patch"
           done
-      - name: Build the UIKit and Metal host
+      - name: Configure for the iPhoneOS SDK
         run: |
           cmake -S ios -B build-ios -G Xcode \
             -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
             -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
             -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
-          cmake --build build-ios --config Release --target if2_metal_host --parallel 4
+      - name: Build the UIKit and Metal host
+        run: cmake --build build-ios --config Release --target if2_metal_host --parallel 4
       - name: Verify and package the diagnostic app
         run: |
           set -euo pipefail
