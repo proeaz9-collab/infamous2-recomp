@@ -31,6 +31,7 @@ target_include_directories(if2_metal_host PRIVATE "${PS3RECOMP_DIR}/libs/video")
 target_link_libraries(if2_metal_host PRIVATE ps3recomp_runtime "-framework UIKit")
 set_target_properties(if2_metal_host PROPERTIES
     LINKER_LANGUAGE CXX
+    XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/Info.plist.in"
     MACOSX_BUNDLE_GUI_IDENTIFIER com.proeaz9.infamous2.metalcheck
     MACOSX_BUNDLE_BUNDLE_NAME "RSX Metal Check"
