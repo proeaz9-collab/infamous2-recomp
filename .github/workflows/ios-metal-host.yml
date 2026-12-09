@@ -1,0 +1,50 @@
+name: iOS ARM64 Metal host
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'patches/ps3recomp/**'
+      - 'ps3recomp.pin'
+      - '.github/workflows/ios-metal-host.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metal-host:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the pinned SDK
+        run: |
+          set -euo pipefail
+          sdk=external/ps3recomp
+          git init -q "$sdk"
+          git -C "$sdk" fetch --depth=1 https://github.com/sp00nznet/ps3recomp.git "$(tr -d '[:space:]' < ps3recomp.pin)"
+          git -C "$sdk" checkout --detach FETCH_HEAD
+          for patch in "$PWD"/patches/ps3recomp/*.patch; do
+            git -C "$sdk" apply --ignore-whitespace --whitespace=nowarn "$patch"
+          done
+      - name: Build the UIKit and Metal host
+        run: |
+          cmake -S ios -B build-ios -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
+            -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+          cmake --build build-ios --config Release --target if2_metal_host --parallel 4
+      - name: Verify and package the diagnostic app
+        run: |
+          set -euo pipefail
+          app=build-ios/Release-iphoneos/if2_metal_host.app
+          xcrun lipo "$app/if2_metal_host" -verify_arch arm64
+          xcrun vtool -show-build "$app/if2_metal_host" | awk '$1 == "platform" && $2 == "IOS" {found=1} END {exit !found}'
+          mkdir -p ios-package/Payload
+          ditto "$app" ios-package/Payload/if2_metal_host.app
+          (cd ios-package && zip -qr RSX-Metal-Check-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-metal-check
+          path: ios-package/RSX-Metal-Check-unsigned.ipa
